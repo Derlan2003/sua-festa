@@ -21,6 +21,13 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #3b4199;outlin
 button{width:100%;padding:12px;font:inherit;font-weight:700;border-radius:6px;cursor:pointer;border:1px solid #3b4199;background:#3b4199;color:#fff;margin-bottom:8px}
 button.sec{background:#fff;color:#3b4199}
 .colar{background:#eef0fa;border-radius:8px;padding:12px;margin-bottom:18px}
+[hidden]{display:none!important}
+.tipo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px;padding:0;border:0}
+.tipo label{display:flex;align-items:center;gap:8px;margin:0;padding:10px;border:1px solid #c3c8da;border-radius:6px;cursor:pointer;font-weight:700}
+.tipo label:has(:checked){border-color:#3b4199;background:#eef0fa;color:#3b4199}
+.tipo input,.marca input{width:auto;margin:0;flex:none}
+.marca{display:flex;align-items:center;gap:8px}
+button.mini{padding:7px 10px;font-size:13px;margin:-4px 0 12px}
 .colar label{font-weight:700;font-size:14px;color:#3b4199;margin:0}
 .colar textarea{margin:8px 0}
 .colar button{margin:0}
@@ -52,6 +59,7 @@ main{padding:28px;overflow:auto}
 <h1>Contrato de locação</h1>
 <p>Cole a mensagem do cliente ou preencha os campos. O que falta aparece em amarelo no contrato. Dá para clicar no texto e ajustar.</p>
 <form id="f" autocomplete="off">
+<fieldset class="tipo" aria-label="Tipo de contrato"><label><input type="radio" name="modalidade" value="Pegue e Monte" checked>Pegue e Monte</label><label><input type="radio" name="modalidade" value="Montagem Completa">Montagem Completa</label></fieldset>
 <div class="colar"><label for="colar">Cole aqui os dados do cliente</label>
 <textarea id="colar" rows="8" placeholder="Exemplo:
 Maria Aparecida da Silva
@@ -71,10 +79,16 @@ Retirada: 19/12  Devolução: 21/12"></textarea>
 </fieldset>
 <fieldset><legend>Locação</legend>
 <label>Tema ou kit<input name="tema"></label>
-<label>Modalidade<input name="modalidade" value="Pegue e Monte"></label>
 <label>Itens<textarea name="itens" rows="5" placeholder="1 (um) painel redondo de 1,5 m; 3 (três) mesas de MDF; 5 (cinco) bandejas; e tapete"></textarea></label>
 <label>Valor total (R$)<input name="valor" inputmode="decimal" placeholder="0,00"></label>
-<div class="dois"><label>Retirada<input name="retirada" type="date"></label><label>Devolução<input name="devolucao" type="date"></label></div>
+<div class="dois" data-m="pm"><label>Retirada<input name="retirada" type="date"></label><label>Devolução<input name="devolucao" type="date"></label></div>
+<div data-m="mc">
+<div class="dois"><label>Sinal (R$)<input name="sinal" inputmode="decimal" placeholder="Vazio = 50%"></label><label>&nbsp;<span class="marca" style="padding:9px 0"><input name="sinalpago" type="checkbox">Já foi pago</span></label></div>
+<div class="dois"><label>Data da festa<input name="evento" type="date"></label><label>Hora da festa<input name="hora" type="time"></label></div>
+<label>Endereço da festa<input name="local" placeholder="Rua, número, bairro e cidade"></label>
+<button type="button" class="sec mini" id="mesmo">Usar o endereço do cliente</button>
+<div class="dois"><label>Montagem<input name="montagem" type="date"></label><label>Retirada pela equipe<input name="recolhe" type="date"></label></div>
+</div>
 <label>Data do contrato<input name="data" type="date"></label>
 </fieldset>
 <details><summary>Dados da empresa e multas</summary>
@@ -104,14 +118,20 @@ Retirada: 19/12  Devolução: 21/12"></textarea>
 <h3>1. CLÁUSULA PRIMEIRA — DAS PARTES</h3>
 <p>Pelo presente instrumento particular, de um lado, na qualidade de LOCADORA, a empresa {{emp_nome}}, inscrita no CNPJ sob o nº {{emp_cnpj}}, {{emp_razao}}, com sede estabelecida na {{emp_endereco}}, na cidade de {{emp_cidade}}, telefone e WhatsApp {{emp_fone}}, e, de outro lado, na qualidade de LOCATÁRIO (CONTRATANTE), o(a) Sr(a). <b>{{cliente}}</b>, inscrito(a) no CPF sob o nº {{cpf}}, residente e domiciliado(a) na {{endereco}}, na cidade de {{cidade}}, telefone {{telefone}}, celebram o presente contrato mediante as cláusulas e condições adiante estipuladas.</p>
 <h3>2. CLÁUSULA SEGUNDA — DO OBJETO</h3>
-<p>O presente contrato tem por objeto a locação de materiais ornamentais e enfeites decorativos para eventos, de propriedade da LOCADORA, para utilização exclusiva no evento do LOCATÁRIO. O objeto da locação compreende o tema <b>{{tema}}</b>, dentro do kit selecionado como <b>{{modalidade}}</b>, composto pelos seguintes itens: <b>{{itens}}</b>, totalizando o valor de {{valor}}.</p>
+<div data-m="pm"><p>O presente contrato tem por objeto a locação de materiais ornamentais e enfeites decorativos para eventos, de propriedade da LOCADORA, para utilização exclusiva no evento do LOCATÁRIO. O objeto da locação compreende o tema <b>{{tema}}</b>, dentro do kit selecionado como <b>{{modalidade}}</b>, composto pelos seguintes itens: <b>{{itens}}</b>, totalizando o valor de {{valor}}.</p></div>
+<div data-m="mc"><p>O presente contrato tem por objeto a locação de materiais ornamentais e enfeites decorativos para eventos, de propriedade da LOCADORA, para utilização exclusiva no evento do LOCATÁRIO, a ser realizado em {{evento}}, às {{hora}}, no seguinte endereço: {{local}}. O objeto da locação compreende o tema <b>{{tema}}</b>, dentro do kit selecionado como <b>{{modalidade}}</b>, composto pelos seguintes itens: <b>{{itens}}</b>. Estão inclusos, ainda, os serviços de entrega, montagem e retirada dos materiais no local do evento, totalizando o valor de {{valor}}.</p></div>
 <h3>3. CLÁUSULA TERCEIRA — DO PRAZO E DAS DATAS</h3>
-<p>A locação terá início com a retirada dos materiais em <b>{{retirada}}</b> e encerrar-se-á com a devolução definitiva em <b>{{devolucao}}</b>. Os horários para retirada e devolução serão previamente combinados entre as partes, respeitando a agenda da LOCADORA. O prazo de locação compreende estritamente o intervalo entre estas datas, sendo que qualquer alteração de cronograma ou de tema decorativo ficará condicionada à disponibilidade de estoque da LOCADORA e deverá ser formalizada com antecedência mínima de 48 (quarenta e oito) horas.</p>
+<div data-m="pm"><p>A locação terá início com a retirada dos materiais em <b>{{retirada}}</b> e encerrar-se-á com a devolução definitiva em <b>{{devolucao}}</b>. Os horários para retirada e devolução serão previamente combinados entre as partes, respeitando a agenda da LOCADORA. O prazo de locação compreende estritamente o intervalo entre estas datas, sendo que qualquer alteração de cronograma ou de tema decorativo ficará condicionada à disponibilidade de estoque da LOCADORA e deverá ser formalizada com antecedência mínima de 48 (quarenta e oito) horas.</p></div>
+<div data-m="mc"><p>A locação terá início com a montagem dos materiais pela LOCADORA no local do evento em <b>{{montagem}}</b> e encerrar-se-á com a retirada definitiva dos materiais pela LOCADORA em <b>{{recolhe}}</b>. Os horários de montagem e de retirada serão previamente combinados entre as partes, respeitando a agenda da LOCADORA, devendo a montagem ser concluída antes do início do evento, às {{hora}}. O prazo de locação compreende estritamente o intervalo entre estas datas, sendo que qualquer alteração de cronograma ou de tema decorativo ficará condicionada à disponibilidade de estoque da LOCADORA e deverá ser formalizada com antecedência mínima de 48 (quarenta e oito) horas.</p></div>
 <h3>4. CLÁUSULA QUARTA — DO VALOR E DAS CONDIÇÕES DE PAGAMENTO</h3>
-<p>Pela locação dos materiais descritos, o LOCATÁRIO pagará à LOCADORA o valor total de <b>{{valor}}</b>, que deverá ser integralizado obrigatoriamente até o momento da retirada dos materiais.</p>
-<p>O valor pago garante a disponibilidade do kit e possui validade de 6 (seis) meses a contar do pagamento, permitindo ao LOCATÁRIO o agendamento para qualquer data disponível neste período. As formas de pagamento aceitas incluem PIX, dinheiro em espécie, cartão de crédito, sendo que, nesta última modalidade, eventuais juros da operadora serão suportados pelo LOCATÁRIO. Caso haja serviço de entrega, a taxa correspondente será informada previamente e acrescida ao valor total.</p>
-<h3>5. CLÁUSULA QUINTA — DA RETIRADA E DA ENTREGA</h3>
-<p>A retirada dos materiais é de responsabilidade do LOCATÁRIO e deve ocorrer na sede da LOCADORA, situada na {{emp_endereco}}, {{emp_cidade}}. Alternativamente, as partes podem pactuar a entrega e coleta no endereço do evento mediante o pagamento de taxa de frete proporcional à distância. No ato do recebimento, o LOCATÁRIO obriga-se a conferir a integridade de cada item, sendo que a assinatura deste contrato atesta que os materiais foram entregues em perfeito estado de conservação, limpeza e funcionamento.</p>
+<div data-m="pm"><p>Pela locação dos materiais descritos, o LOCATÁRIO pagará à LOCADORA o valor total de <b>{{valor}}</b>, que deverá ser integralizado obrigatoriamente até o momento da retirada dos materiais.</p>
+<p>O valor pago garante a disponibilidade do kit e possui validade de 6 (seis) meses a contar do pagamento, permitindo ao LOCATÁRIO o agendamento para qualquer data disponível neste período. As formas de pagamento aceitas incluem PIX, dinheiro em espécie, cartão de crédito, sendo que, nesta última modalidade, eventuais juros da operadora serão suportados pelo LOCATÁRIO. Caso haja serviço de entrega, a taxa correspondente será informada previamente e acrescida ao valor total.</p></div>
+<div data-m="mc"><p>Pela locação dos materiais descritos, o LOCATÁRIO pagará à LOCADORA o valor total de <b>{{valor}}</b>. O pagamento será dividido em duas etapas, sendo a primeira referente à entrada e sinal de reserva no valor de {{sinal}}, correspondente a {{pct}} do total, {{quitacao}}. O saldo remanescente de {{saldo}}, correspondente a {{pctsaldo}} do total, deverá ser integralizado obrigatoriamente no dia do evento, logo após a conclusão da montagem.</p>
+<p>O sinal de reserva garante a disponibilidade do kit e possui validade de 6 (seis) meses a contar do pagamento, permitindo ao LOCATÁRIO o agendamento para qualquer data disponível neste período. As formas de pagamento aceitas incluem PIX, dinheiro em espécie, cartão de crédito, sendo que, nesta última modalidade, eventuais juros da operadora serão suportados pelo LOCATÁRIO. A taxa de entrega, montagem e retirada já está incluída no valor total acima.</p></div>
+<div data-m="pm"><h3>5. CLÁUSULA QUINTA — DA RETIRADA E DA ENTREGA</h3>
+<p>A retirada dos materiais é de responsabilidade do LOCATÁRIO e deve ocorrer na sede da LOCADORA, situada na {{emp_endereco}}, {{emp_cidade}}. Alternativamente, as partes podem pactuar a entrega e coleta no endereço do evento mediante o pagamento de taxa de frete proporcional à distância. No ato do recebimento, o LOCATÁRIO obriga-se a conferir a integridade de cada item, sendo que a assinatura deste contrato atesta que os materiais foram entregues em perfeito estado de conservação, limpeza e funcionamento.</p></div>
+<div data-m="mc"><h3>5. CLÁUSULA QUINTA — DA MONTAGEM, DA ENTREGA E DA RETIRADA</h3>
+<p>Na modalidade Montagem Completa contratada, a entrega, a montagem e a retirada dos materiais serão realizadas pela LOCADORA no endereço do evento, {{local}}. Concluída a montagem, o LOCATÁRIO ou pessoa por ele indicada obriga-se a conferir a integridade de cada item, sendo que a assinatura deste contrato e a conferência no local atestam que os materiais foram entregues em perfeito estado de conservação, limpeza e funcionamento.</p></div>
 <h3>6. CLÁUSULA SEXTA — DOS CUIDADOS E DA UTILIZAÇÃO</h3>
 <p>O LOCATÁRIO assume a responsabilidade pela guarda e conservação dos bens, comprometendo-se a não utilizar grampos, cola quente, pregos, fita dupla face ou qualquer adesivo que possa danificar as superfícies. É expressamente proibido o uso de fumaça colorida em pó (fumaça de revelação) nas proximidades da decoração, bem como molhar as peças ou expô-las à chuva e umidade. Os materiais devem ser mantidos em local seguro, protegidos de animais domésticos e manuseio inadequado por crianças, sendo vedada a sublocação ou cessão dos itens a terceiros sob qualquer pretexto.</p>
 <h3>7. CLÁUSULA SÉTIMA — DA DEVOLUÇÃO</h3>
@@ -119,7 +139,8 @@ Retirada: 19/12  Devolução: 21/12"></textarea>
 <h3>8. CLÁUSULA OITAVA — DA QUEBRA E DE DANOS</h3>
 <p>Na ocorrência de danos, avarias ou quebra de qualquer peça locada, o LOCATÁRIO obriga-se a ressarcir a LOCADORA pelo valor integral de reposição do item, conforme tabela de valores vigente na empresa. Em situações de danos parciais, como manchas ou arranhões que permitam restauração, o valor do conserto será avaliado pela LOCADORA e cobrado do LOCATÁRIO. Todo e qualquer ressarcimento por danos deverá ser quitado imediatamente no ato da devolução dos materiais.</p>
 <h3>9. CLÁUSULA NONA — DO DIREITO DE ARREPENDIMENTO E DESISTÊNCIA</h3>
-<p>Considerando que o presente contrato é celebrado no dia do evento, o LOCATÁRIO declara ter ciência de que não há direito de arrependimento com restituição de valores, nos termos do Artigo 49, parágrafo único, do Código de Defesa do Consumidor, dado que os materiais já foram reservados, separados e a agenda da LOCADORA comprometida em caráter definitivo para a data contratada.</p>
+<div data-m="pm"><p>Considerando que o presente contrato é celebrado no dia do evento, o LOCATÁRIO declara ter ciência de que não há direito de arrependimento com restituição de valores, nos termos do Artigo 49, parágrafo único, do Código de Defesa do Consumidor, dado que os materiais já foram reservados, separados e a agenda da LOCADORA comprometida em caráter definitivo para a data contratada.</p></div>
+<div data-m="mc"><p>Considerando que o presente contrato é celebrado {{antecedencia}}, o LOCATÁRIO declara ter ciência de que não há direito de arrependimento com restituição de valores, nos termos do Artigo 49, parágrafo único, do Código de Defesa do Consumidor, dado que os materiais já foram reservados, separados e a agenda da LOCADORA comprometida em caráter definitivo para a data contratada.</p></div>
 <p>Em caso de desistência, por qualquer motivo, não haverá restituição de qualquer valor pago, sendo que o crédito correspondente poderá ser utilizado em nova data, desde que dentro do prazo de 6 (seis) meses e mediante disponibilidade de estoque, ficando a remarcação condicionada ao pagamento de eventuais diferenças de valores entre os kits.</p>
 <h3>10. CLÁUSULA DÉCIMA — DA RESOLUÇÃO E DO FORO</h3>
 <p>O descumprimento de qualquer obrigação prevista neste instrumento autoriza a parte inocente a considerar o contrato rescindido de pleno direito. Para dirimir quaisquer dúvidas ou controvérsias oriundas deste contrato, as partes elegem o Foro da Comarca de {{emp_cidade}}, com renúncia expressa a qualquer outro, por mais privilegiado que seja.</p>
@@ -131,7 +152,7 @@ Retirada: 19/12  Devolução: 21/12"></textarea>
 </template>
 <script>
 const f=document.getElementById('f'),doc=document.getElementById('doc'),CH='contrato-empresa';
-const NOMES={cliente:'nome do cliente',cpf:'CPF',endereco:'endereço',cidade:'cidade',telefone:'telefone',tema:'tema ou kit',modalidade:'modalidade',itens:'itens',valor:'valor total',retirada:'data de retirada',devolucao:'data de devolução',data:'data do contrato',emp_nome:'nome da empresa',emp_razao:'razão social',emp_cnpj:'CNPJ',emp_endereco:'endereço da empresa',emp_cidade:'cidade da empresa',emp_fone:'telefone da empresa',emp_frase:'frase do rodapé',emp_multa:'multa por dia',emp_limpeza:'taxa de limpeza'};
+const NOMES={cliente:'nome do cliente',cpf:'CPF',endereco:'endereço',cidade:'cidade',telefone:'telefone',tema:'tema ou kit',modalidade:'modalidade',itens:'itens',valor:'valor total',retirada:'data de retirada',devolucao:'data de devolução',evento:'data da festa',hora:'hora da festa',local:'endereço da festa',montagem:'data da montagem',recolhe:'data da retirada pela equipe',sinal:'sinal',data:'data do contrato',emp_nome:'nome da empresa',emp_razao:'razão social',emp_cnpj:'CNPJ',emp_endereco:'endereço da empresa',emp_cidade:'cidade da empresa',emp_fone:'telefone da empresa',emp_frase:'frase do rodapé',emp_multa:'multa por dia',emp_limpeza:'taxa de limpeza'};
 const U=['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'],D=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'],C=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
 function ate999(n){if(n===100)return 'cem';const p=[];if(n>=100){p.push(C[Math.floor(n/100)]);n%=100}if(n>=20){p.push(D[Math.floor(n/10)]);n%=10}if(n)p.push(U[n]);return p.join(' e ')}
 function inteiro(n){const m=Math.floor(n/1000),r=n%1000;if(!m)return ate999(r);const a=m===1?'mil':ate999(m)+' mil';return r?a+(r<100||r%100===0?' e ':' ')+ate999(r):a}
@@ -139,18 +160,37 @@ function lerValor(t){t=String(t).replace(/[^\d.,]/g,'');if(!t)return null;if(t.i
 function dinheiro(t){const c=lerValor(t);if(!c)return '';const r=Math.floor(c/100),k=c%100,p=[];if(r)p.push(inteiro(r)+(r===1?' real':' reais'));if(k)p.push(ate999(k)+(k===1?' centavo':' centavos'));return 'R$\u00a0'+(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2})+' ('+p.join(' e ')+')'}
 const dBR=v=>v?v.split('-').reverse().join('/'):'';
 const dExt=v=>{if(!v)return '';const[a,m,d]=v.split('-').map(Number);return (d===1?'1º':d)+' de '+['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][m-1]+' de '+a};
-function valorDe(k){const v=f.elements[k].value.trim().replace(/\s+/g,' ');if(['valor','emp_multa','emp_limpeza'].includes(k))return dinheiro(v);if(k==='retirada'||k==='devolucao')return dBR(v);if(k==='data')return dExt(v);if(k==='cliente')return v.toUpperCase();if(k==='itens')return v.replace(/[.;,\s]+$/,'');return v}
-function montar(){doc.innerHTML=document.getElementById('modelo').innerHTML.replace(/\{\{(\w+)\}\}/g,'<span data-c="$1"></span>')}
-function atualizar(){const falta=[];for(const k in NOMES){const v=valorDe(k);if(!v)falta.push(NOMES[k]);doc.querySelectorAll('[data-c="'+k+'"]').forEach(s=>{const t=v||'____________';if(s.dataset.v!==t){s.textContent=t;s.dataset.v=t}s.classList.toggle('vazio',!v)})}
-const r=f.elements.retirada.value,d=f.elements.devolucao.value;const erro=r&&d&&d<r?'A devolução está antes da retirada. ':'';
+const SO={retirada:'pm',devolucao:'pm',evento:'mc',hora:'mc',local:'mc',montagem:'mc',recolhe:'mc',sinal:'mc'};
+const tipo=()=>f.elements.modalidade.value==='Montagem Completa'?'mc':'pm',vale=k=>!SO[k]||SO[k]===tipo();
+const total=()=>lerValor(f.elements.valor.value)||0,sinal=()=>f.elements.sinal.value.trim()?lerValor(f.elements.sinal.value)||0:Math.round(total()/2);
+const reais=c=>c>0?dinheiro((c/100).toFixed(2).replace('.',',')):'';
+const dias=()=>{const a=f.elements.data.value,b=f.elements.evento.value;return a&&b?Math.round((Date.parse(b)-Date.parse(a))/864e5):null};
+/* trechos que saem de contas, não de campos */
+const CONTA={saldo:()=>reais(total()-sinal()),pct:()=>pct(sinal()),pctsaldo:()=>pct(total()-sinal()),quitacao:()=>f.elements.sinalpago.checked?'já quitada pelo LOCATÁRIO':'a ser quitada pelo LOCATÁRIO para a confirmação da reserva',antecedencia:()=>{const n=dias();return n==null||n<0?'':n===0?'no dia do evento':'com antecedência de '+n+' ('+inteiro(n)+') '+(n===1?'dia':'dias')+' da data do evento'}};
+const pct=c=>total()&&c>0?(c*100/total()).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%':'';
+function valorDe(k){if(k==='sinal')return reais(sinal());if(k==='hora'){const h=f.elements.hora.value;return h?h.replace(/^0?(\d+):(\d\d).*/,(_,a,b)=>a+'h'+(b==='00'?'':b)):''}const v=f.elements[k].value.trim().replace(/\s+/g,' ');if(['valor','emp_multa','emp_limpeza'].includes(k))return dinheiro(v);if(['retirada','devolucao','evento','montagem','recolhe'].includes(k))return dBR(v);if(k==='data')return dExt(v);if(k==='cliente')return v.toUpperCase();if(k==='itens'||k==='local')return v.replace(/[.;,\s]+$/,'');return v}
+let mexeu=false,montado='';
+const EXEMPLO=document.getElementById('colar').placeholder;
+function montar(){montado=tipo();mexeu=false;doc.innerHTML=document.getElementById('modelo').innerHTML.replace(/\{\{(\w+)\}\}/g,'<span data-c="$1"></span>');doc.querySelectorAll('[data-m]').forEach(x=>{if(x.dataset.m===montado)x.replaceWith(...x.childNodes);else x.remove()});
+f.querySelectorAll('[data-m]').forEach(x=>{x.hidden=x.dataset.m!==montado});
+document.getElementById('colar').placeholder=montado==='pm'?EXEMPLO:EXEMPLO.replace(/Retirada:.*/s,'Data da festa: 19/12 às 19h30\nEndereço da festa: Rua das Flores, 100, Centro, Barretos/SP')}
+/* troca o texto do contrato; o que foi ajustado à mão no texto se perde, por isso pergunta */
+function trocarTipo(v){if(v)f.elements.modalidade.value=v;if(tipo()===montado)return true;if(mexeu&&!confirm('Trocar o tipo de contrato desfaz os ajustes que você fez direto no texto. Continuar?')){f.elements.modalidade.value=montado==='mc'?'Montagem Completa':'Pegue e Monte';return false}montar();return true}
+doc.addEventListener('input',()=>{mexeu=true});
+function atualizar(){const falta=[];for(const k in NOMES){if(!vale(k))continue;const v=valorDe(k);if(!v)falta.push(NOMES[k]);doc.querySelectorAll('[data-c="'+k+'"]').forEach(s=>{const t=v||'____________';if(s.dataset.v!==t){s.textContent=t;s.dataset.v=t}s.classList.toggle('vazio',!v)})}
+const r=f.elements.retirada.value,d=f.elements.devolucao.value;for(const k in CONTA)doc.querySelectorAll('[data-c="'+k+'"]').forEach(s=>{const v=CONTA[k](),t=v||'____________';if(s.dataset.v!==t){s.textContent=t;s.dataset.v=t}s.classList.toggle('vazio',!v)});
+const E=f.elements,ev=E.evento.value,mo=E.montagem.value,re=E.recolhe.value;
+const erro=tipo()==='pm'?(r&&d&&d<r?'A devolução está antes da retirada. ':''):(ev&&mo&&mo>ev?'A montagem está depois da festa. ':'')+(re&&(ev||mo)&&re<(ev||mo)?'A retirada pela equipe está antes da festa. ':'')+(dias()<0?'A festa está antes da data do contrato. ':'')+(total()&&sinal()>=total()?'O sinal precisa ser menor que o valor total. ':'');
 document.getElementById('falta').textContent=erro+(falta.length?'Falta: '+falta.join(', ')+'.':'');document.title='Contrato '+(f.elements.cliente.value.trim()||'de locação')}
 function hoje(){const h=new Date();f.elements.data.value=h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0')}
 function empresa(){try{const s=JSON.parse(localStorage.getItem(CH)||'{}');for(const k in s)if(k.startsWith('emp_')&&f.elements[k])f.elements[k].value=s[k]}catch(e){}}
 f.addEventListener('input',e=>{if(e.target.name==='cpf'){const n=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=n.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/,'.$1-$2')}
+if(e.target.name==='modalidade')trocarTipo();
+if(e.target.name==='evento'&&e.target.value&&!f.elements.montagem.value)f.elements.montagem.value=e.target.value;
 if(e.target.name.startsWith('emp_')){const s={};[...f.elements].forEach(x=>{if(x.name&&x.name.startsWith('emp_'))s[x.name]=x.value});try{localStorage.setItem(CH,JSON.stringify(s))}catch(_){}}atualizar()});
 /* Lê os dados colados (tudo no navegador, nada é enviado) */
 const sa=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const ROT=[['cliente','nome completo|nome do cliente|nome da cliente|nome|cliente|locatari[oa]|contratante'],['cpf','cpf'],['cep','cep'],['numero','numero|nº|n°'],['bairro','bairro'],['endereco','endereco residencial completo|endereco residencial|endereco completo|endereco de onde mora|endereco|end|moro na|moro no|residencia'],['cidade','cidade ?/ ?uf|cidade'],['telefone','telefone|celular|whatsapp|whats|contato|fone|tel'],['tema','tema ou kit|tema da festa|tema|kit|decoracao'],['modalidade','modalidade'],['itens','itens inclusos|itens do kit|itens|pecas'],['valor','valor total|valor do kit|valor|total|preco'],['sinal','sinal|entrada|restante|valor pago'],['retirada','data da retirada|data de retirada|dia da retirada|retirada|retirar|retira|buscar|busca|pegar'],['devolucao','data da devolucao|data de devolucao|dia da devolucao|devolucao|devolver|devolve|entregar de volta'],['festa','data da festa|data do evento|dia da festa|festa|evento'],['ignora','rg|e-?mail|horario|data de nascimento|nascimento|obs|observacao|observacoes|estado civil|profissao']];
+const ROT=[['cliente','nome completo|nome do cliente|nome da cliente|nome|cliente|locatari[oa]|contratante'],['cpf','cpf'],['local','endereco da festa|endereco do evento|endereco da montagem|local da festa|local do evento|local da montagem|local'],['hora','horario da festa|horario do evento|hora da festa|hora do evento|inicio da festa|horario|hora'],['montagem','data da montagem|dia da montagem|montagem|montar'],['recolhe','data da desmontagem|desmontagem|desmontar|retirada pela equipe'],['cep','cep'],['numero','numero|nº|n°'],['bairro','bairro'],['endereco','endereco residencial completo|endereco residencial|endereco completo|endereco de onde mora|endereco|end|moro na|moro no|residencia'],['cidade','cidade ?/ ?uf|cidade'],['telefone','telefone|celular|whatsapp|whats|contato|fone|tel'],['tema','tema ou kit|tema da festa|tema|kit|decoracao'],['modalidade','modalidade'],['itens','itens inclusos|itens do kit|itens|pecas'],['valor','valor total|valor do kit|valor|total|preco'],['sinal','sinal|entrada|restante|valor pago'],['retirada','data da retirada|data de retirada|dia da retirada|retirada|retirar|retira|buscar|busca|pegar'],['devolucao','data da devolucao|data de devolucao|dia da devolucao|devolucao|devolver|devolve|entregar de volta'],['festa','data da festa|data do evento|dia da festa|festa|evento'],['ignora','rg|e-?mail|data de nascimento|nascimento|obs|observacao|observacoes|estado civil|profissao']];
 const RE_ROT=new RegExp('(^|[\\s,;.|*•-])\\*?('+ROT.map(r=>r[1]).join('|')+')\\*?\\s*(?:\\([^)]*\\))?\\s*[:=]\\s*\\*?','g');
 const RE_INI=new RegExp('^[*•\\s-]*('+ROT.map(r=>r[1]).join('|')+')\\*?\\s*(?:[-–]\\s*|\\s+(?=(?:e |eh |dia |no dia |na |em |r\\$|\\(?\\d)))');
 const campoDe=n=>{const x=ROT.find(r=>new RegExp('^(?:'+r[1]+')$').test(n));return x?x[0]:null};
@@ -159,6 +199,7 @@ function lerData(t,hj){t=sa(t);let d,m,a;let x=t.match(/\b(\d{4})-(\d{2})-(\d{2}
 if(a&&a<100)a+=2000;if(!a){a=hj.getFullYear();if(new Date(a,m-1,d)<new Date(hj.getFullYear(),hj.getMonth(),hj.getDate()-60))a++}
 const z=new Date(a,m-1,d);if(z.getMonth()!==m-1||z.getDate()!==d)return '';return a+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
 function cpfOk(n){if(!/^\d{11}$/.test(n)||/^(\d)\1+$/.test(n))return false;for(const t of [9,10]){let s=0;for(let i=0;i<t;i++)s+=n[i]*(t+1-i);if((s*10%11)%10!==+n[t])return false}return true}
+function lerHora(t){const m=sa(t||'').match(/(?<![\d\/])([01]?\d|2[0-3])\s*(?:(?:h|hs|hrs|horas?)\s*([0-5]\d)?|:\s*([0-5]\d))(?!\d)/);return m?m[1].padStart(2,'0')+':'+(m[2]||m[3]||'00'):''}
 const fCPF=n=>n.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'),fCEP=n=>n.replace(/\D/g,'').replace(/(\d{5})(\d{3})/,'$1-$2');
 function fTel(t){let n=t.replace(/\D/g,'').replace(/^0+/,'');if(n.length>11&&n.startsWith('55'))n=n.slice(2);return n.length===11?n.replace(/(\d{2})(\d{5})(\d{4})/,'($1) $2-$3'):n.length===10?n.replace(/(\d{2})(\d{4})(\d{4})/,'($1) $2-$3'):n.length===9||n.length===8?n.replace(/(\d{4})$/,'-$1'):''}
 const UF='AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO';
@@ -172,7 +213,7 @@ for(const l0 of txt.split('\n')){const l=l0.trim();if(!l){if(atual!=='itens')atu
 /* sa() mantém o tamanho do texto porque trabalhamos em NFC letra a letra */
 const s=[...l].map(c=>{const k=sa(c);return k.length===c.length?k:c}).join('');const marcas=[];let m;RE_ROT.lastIndex=0;
 while((m=RE_ROT.exec(s)))marcas.push({c:campoDe(m[2]),i:m.index+m[1].length,f:m.index+m[0].length});
-if(!marcas.length&&(m=s.match(RE_INI))){const c=campoDe(m[1]);if(!['retirada','devolucao','festa'].includes(c))marcas.push({c,i:0,f:m[0].length})}
+if(!marcas.length&&(m=s.match(RE_INI))){const c=campoDe(m[1]);if(!['retirada','devolucao','festa','montagem','recolhe','hora','local'].includes(c))marcas.push({c,i:0,f:m[0].length})}
 if(!marcas.length&&(m=s.match(/^[*\s]*(tema|kit)\*?\s+(?=\S)/)))marcas.push({c:'tema',i:0,f:m[0].length});
 if(marcas.length){const antes=l.slice(0,marcas[0].i).trim();if(limpa(antes))sobra.push(antes);
 marcas.forEach((k,j)=>{const v=l.slice(k.f,j+1<marcas.length?marcas[j+1].i:undefined);add(k.c,v)});const u=marcas[marcas.length-1];atual=u.c==='itens'||!limpa(l.slice(u.f))?u.c:null}
@@ -199,14 +240,15 @@ if(!v){const c=livre.split('\n').find(x=>RV.test(x)&&!/sinal|entrada|restante|fr
 if(b.tema&&RV.test(b.tema)){v=v||b.tema.match(RV)[1];b.tema=b.tema.replace(RV,' ')}
 if(v){v=v.replace(/\.$/,'');const c=lerValor(v);if(c)r.valor=(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 /* datas */
-for(const k of['retirada','devolucao'])if(b[k]){const d=lerData(b[k],hj);if(d)r[k]=d;else av.push('Não entendi a data de '+(k==='retirada'?'retirada':'devolução')+' ("'+limpa(b[k])+'")')}
+if(b.local)r.local=limpa(b.local);const hr=lerHora(b.hora)||(/^\D*(\d{1,2})\D*$/.test(b.hora||'')?lerHora(b.hora.match(/\d{1,2}/)[0]+'h'):'')||lerHora(b.festa);if(hr)r.hora=hr;
+for(const k of['retirada','devolucao','montagem','recolhe'])if(b[k]&&/\d/.test(b[k])){const d=lerData(b[k],hj);if(d)r[k]=d;else av.push('Não entendi a data de '+{retirada:'retirada',devolucao:'devolução',montagem:'montagem',recolhe:'desmontagem'}[k]+' ("'+limpa(b[k])+'")')}
 const DT='\\d{1,2}\\s*[/.-]\\s*\\d{1,2}(?:\\s*[/.-]\\s*\\d{2,4})?|\\d{1,2}[ºo°]?\\s+(?:de\\s+)?(?:'+MES.join('|')+')(?:\\s+(?:de\\s+)?\\d{4})?';
 livre=livre.split('\n').map(l=>{const s=[...l].map(c=>{const k=sa(c);return k.length===c.length?k:c}).join('');let usou=false;
 for(const[k,p]of[['retirada','retir\\w*|busc\\w*|peg(?:ar|o|a)\\b'],['devolucao','devol\\w*']]){const m=s.match(new RegExp('(?:'+p+')[^\\d\\n]{0,25}('+DT+')'));if(m){usou=true;if(!r[k]){const d=lerData(m[1],hj);if(d)r[k]=d}}}
-if(!usou&&/festa|evento|anivers/.test(s)){const m=s.match(new RegExp(DT));if(m){b.festa=b.festa||m[0];usou=true}}return usou?'':l}).join('\n');
-if(b.festa&&!(r.retirada&&r.devolucao)){const d=lerData(b.festa,hj);if(d)av.push('A festa é em '+dBR(d)+'. Escolha os dias de retirada e devolução');else av.push('Não entendi a data da festa ("'+limpa(b.festa)+'")')}
+if(!usou&&/festa|evento|anivers/.test(s)){const m=s.match(new RegExp(DT));if(m){b.festa=b.festa||m[0];if(!r.hora&&lerHora(s))r.hora=lerHora(s);usou=true}}return usou?'':l}).join('\n');
+if(b.festa){const d=lerData(b.festa,hj);if(d)r.evento=d;else if(!(r.retirada&&r.devolucao))av.push('Não entendi a data da festa ("'+limpa(b.festa)+'")')}
 /* modalidade */
-const tudo=sa(txt);if(/montagem completa|decoracao completa/.test(tudo)){r.modalidade='Montagem Completa';av.push('Este contrato foi escrito para Pegue e Monte. Revise o texto para Montagem Completa')}else if(/pegue\s*(e|&)\s*monte/.test(tudo))r.modalidade='Pegue e Monte';
+const tudo=sa(txt);if(/montagem completa|decoracao completa/.test(tudo))r.modalidade='Montagem Completa';else if(/pegue\s*(e|&)\s*monte/.test(tudo))r.modalidade='Pegue e Monte';
 /* endereço e cidade */
 const RUA=/\b(rua|r\.|av\.?|avenida|travessa|trav\.|alameda|rodovia|estrada|pra[çc]a|viela|via|s[ií]tio|ch[áa]cara|fazenda|condom[ií]nio)(?=\s)/i;
 const COMP=/^(n[º°.]?\s*\d|n[úu]mero|\d{1,5}\b|bairro|jardim|jd\.?\s|vila|parque|residencial|centro\b|conjunto|cohab|apto|apartamento|ap\s|bloco|casa\s|quadra|lote)/i;
@@ -234,26 +276,35 @@ const naoUsei=resto.map(limpa).filter(x=>x.length>2&&!/^((oi+|ol[áa]|bom dia|bo
 return{campos:r,avisos:av,naoUsei}}
 function preencher(){const t=document.getElementById('colar').value,o=document.getElementById('lido');o.textContent='';const linha=(x,c)=>{const p=document.createElement('p');p.textContent=x;if(c)p.className=c;o.append(p)};
 if(!t.trim())return linha('Cole a mensagem primeiro.','av');
-const x=lerDados(t),k=Object.keys(x.campos);const E=f.elements,dif=(c,n)=>x.campos[c]&&E[c].value.trim()&&n(E[c].value)!==n(x.campos[c]);
+const x=lerDados(t),E=f.elements,c0=x.campos;
+/* tipo: pelo CRM vale o botão que foi clicado; aberto direto, vale o que está na mensagem */
+if(c0.modalidade&&c0.modalidade!==E.modalidade.value){if(doCrm||!trocarTipo(c0.modalidade))x.avisos.push('A mensagem fala em '+c0.modalidade+', mas este contrato é '+E.modalidade.value+'. Confira o tipo lá em cima')}
+delete c0.modalidade;
+if(tipo()==='mc'){c0.recolhe=c0.recolhe||c0.retirada||c0.devolucao;if(!c0.recolhe)delete c0.recolhe;if(c0.evento&&!c0.montagem&&!E.montagem.value)c0.montagem=c0.evento}
+else if(c0.evento&&!(c0.retirada&&c0.devolucao))x.avisos.push('A festa é em '+dBR(c0.evento)+'. Escolha os dias de retirada e devolução');
+for(const c in c0)if(!vale(c))delete c0[c];
+const k=Object.keys(c0);const dif=(c,n)=>x.campos[c]&&E[c].value.trim()&&n(E[c].value)!==n(x.campos[c]);
 /* outro cliente: limpa o anterior para não misturar CPF ou endereço de duas pessoas */
 const outro=dif('cliente',v=>limpa(sa(v)))||dif('cpf',v=>v.replace(/\D/g,''));
-if(outro&&!doCrm){for(const c in NOMES)if(!c.startsWith('emp_')&&c!=='data')E[c].value=E[c].defaultValue;linha('Cliente diferente: limpei os dados do anterior.')}
-for(const c of k)E[c].value=x.campos[c];atualizar();
+if(outro&&!doCrm){for(const c in NOMES)if(!c.startsWith('emp_')&&c!=='data'&&c!=='modalidade')E[c].value=E[c].defaultValue;E.sinalpago.checked=false;if(tipo()==='mc'&&c0.evento&&!c0.montagem)c0.montagem=c0.evento;linha('Cliente diferente: limpei os dados do anterior.')}
+for(const c in c0)E[c].value=c0[c];atualizar();
 linha(k.length?'Preenchi: '+k.map(c=>NOMES[c]).join(', ')+'. Confira antes de imprimir.':'Não encontrei dados nessa mensagem.',k.length?'':'av');
 x.avisos.forEach(a=>linha(a+'.','av'));if(x.naoUsei.length)linha('Não usei: '+x.naoUsei.join(' | '),'av')}
 document.getElementById('preencher').onclick=preencher;
+document.getElementById('mesmo').onclick=()=>{const E=f.elements;E.local.value=[E.endereco.value.trim().replace(/,?\s*CEP\s*[\d.-]+/i,''),E.cidade.value.trim()].filter(Boolean).join(', ');atualizar()};
 document.getElementById('colar').addEventListener('paste',()=>setTimeout(preencher,0));
 f.addEventListener('submit',e=>e.preventDefault());
 /* aberto pelo CRM: recebe os dados do orçamento. O nome colado substitui o do WhatsApp sem apagar o resto */
 let doCrm=false;
 function receberDoCrm(d){doCrm=true;const E=f.elements,o=document.getElementById('lido');document.getElementById('novo').hidden=true;
-for(const c of ['cliente','tema','modalidade','itens','valor'])if(d[c])E[c].value=d[c];
+if(d.modalidade)trocarTipo(d.modalidade);
+for(const c of ['cliente','tema','itens','valor','sinal','evento','hora','local','montagem','recolhe'])if(d[c])E[c].value=d[c];E.sinalpago.checked=!!d.sinalpago;
 const tel=String(d.telefone||'');if(tel&&!tel.startsWith('000'))E.telefone.value=fTel(tel);
 o.textContent='';const linha=(x,c)=>{const q=document.createElement('p');q.textContent=x;if(c)q.className=c;o.append(q)};
-linha('Já veio do CRM: '+['cliente','telefone','tema','itens','valor'].filter(c=>E[c].value.trim()).map(c=>NOMES[c]).join(', ')+'. Cole acima o nome completo, o CPF e o endereço.');
+linha('Já veio do CRM: '+['cliente','telefone','tema','itens','valor','sinal','evento','hora','local','montagem','recolhe'].filter(c=>vale(c)&&E[c].value.trim()).map(c=>NOMES[c]).join(', ')+'. Cole acima o nome completo, o CPF e o endereço.');
 (d.avisos||[]).forEach(a=>linha(a,'av'));if(/opcional/i.test(E.itens.value))linha('O kit tem item opcional: deixe em Itens só o que vai nesta festa.','av');atualizar()}
 document.getElementById('imp').onclick=()=>{let P=null,ant;try{if(window.parent!==window){P=window.parent.document;ant=P.title;P.title=document.title}}catch(e){P=null}window.print();if(P)P.title=ant};
-document.getElementById('novo').onclick=()=>{if(!confirm('Limpar os dados deste contrato?'))return;f.reset();document.getElementById('lido').textContent='';empresa();hoje();montar();atualizar()};
+document.getElementById('novo').onclick=()=>{if(!confirm('Limpar os dados deste contrato?'))return;const m=f.elements.modalidade.value;f.reset();f.elements.modalidade.value=m;document.getElementById('lido').textContent='';empresa();hoje();montar();atualizar()};
 empresa();hoje();montar();atualizar();
 try{if(window.parent!==window&&window.parent.__contratoDados)receberDoCrm(window.parent.__contratoDados)}catch(e){}
 </script>

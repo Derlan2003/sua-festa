@@ -28,6 +28,8 @@ button.sec{background:#fff;color:#3b4199}
 .tipo input,.marca input{width:auto;margin:0;flex:none}
 .marca{display:flex;align-items:center;gap:8px}
 button.mini{padding:7px 10px;font-size:13px;margin:-4px 0 12px}
+.folha .escolha{text-align:center;font-size:18px;padding:90px 0}
+button:disabled{opacity:.5;cursor:not-allowed}
 .colar label{font-weight:700;font-size:14px;color:#3b4199;margin:0}
 .colar textarea{margin:8px 0}
 .colar button{margin:0}
@@ -161,7 +163,7 @@ function dinheiro(t){const c=lerValor(t);if(!c)return '';const r=Math.floor(c/10
 const dBR=v=>v?v.split('-').reverse().join('/'):'';
 const dExt=v=>{if(!v)return '';const[a,m,d]=v.split('-').map(Number);return (d===1?'1º':d)+' de '+['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][m-1]+' de '+a};
 const SO={retirada:'pm',devolucao:'pm',evento:'mc',hora:'mc',local:'mc',montagem:'mc',recolhe:'mc',sinal:'mc'};
-const tipo=()=>f.elements.modalidade.value==='Montagem Completa'?'mc':'pm',vale=k=>!SO[k]||SO[k]===tipo();
+const tipo=()=>({'Montagem Completa':'mc','Pegue e Monte':'pm'})[f.elements.modalidade.value]||'',vale=k=>!SO[k]||!tipo()||SO[k]===tipo();
 const total=()=>lerValor(f.elements.valor.value)||0,sinal=()=>f.elements.sinal.value.trim()?lerValor(f.elements.sinal.value)||0:Math.round(total()/2);
 const reais=c=>c>0?dinheiro((c/100).toFixed(2).replace('.',',')):'';
 const dias=()=>{const a=f.elements.data.value,b=f.elements.evento.value;return a&&b?Math.round((Date.parse(b)-Date.parse(a))/864e5):null};
@@ -169,19 +171,21 @@ const dias=()=>{const a=f.elements.data.value,b=f.elements.evento.value;return a
 const CONTA={saldo:()=>reais(total()-sinal()),pct:()=>pct(sinal()),pctsaldo:()=>pct(total()-sinal()),quitacao:()=>f.elements.sinalpago.checked?'já quitada pelo LOCATÁRIO':'a ser quitada pelo LOCATÁRIO para a confirmação da reserva',antecedencia:()=>{const n=dias();return n==null||n<0?'':n===0?'no dia do evento':'com antecedência de '+n+' ('+inteiro(n)+') '+(n===1?'dia':'dias')+' da data do evento'}};
 const pct=c=>total()&&c>0?(c*100/total()).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%':'';
 function valorDe(k){if(k==='sinal')return reais(sinal());if(k==='hora'){const h=f.elements.hora.value;return h?h.replace(/^0?(\d+):(\d\d).*/,(_,a,b)=>a+'h'+(b==='00'?'':b)):''}const v=f.elements[k].value.trim().replace(/\s+/g,' ');if(['valor','emp_multa','emp_limpeza'].includes(k))return dinheiro(v);if(['retirada','devolucao','evento','montagem','recolhe'].includes(k))return dBR(v);if(k==='data')return dExt(v);if(k==='cliente')return v.toUpperCase();if(k==='itens'||k==='local')return v.replace(/[.;,\s]+$/,'');return v}
-let mexeu=false,montado='';
+let mexeu=false,montado=null;
 const EXEMPLO=document.getElementById('colar').placeholder;
-function montar(){montado=tipo();mexeu=false;doc.innerHTML=document.getElementById('modelo').innerHTML.replace(/\{\{(\w+)\}\}/g,'<span data-c="$1"></span>');doc.querySelectorAll('[data-m]').forEach(x=>{if(x.dataset.m===montado)x.replaceWith(...x.childNodes);else x.remove()});
+function montar(){montado=tipo();mexeu=false;doc.contentEditable=montado?'true':'false';document.getElementById('imp').disabled=!montado;
+/* festa sem modalidade no CRM: não mostra contrato nenhum até escolher o tipo */
+if(!montado)doc.innerHTML='<p class="escolha"><b>Escolha o tipo de contrato</b><br>Pegue e Monte ou Montagem Completa, no alto à esquerda.</p>';else doc.innerHTML=document.getElementById('modelo').innerHTML.replace(/\{\{(\w+)\}\}/g,'<span data-c="$1"></span>');doc.querySelectorAll('[data-m]').forEach(x=>{if(x.dataset.m===montado)x.replaceWith(...x.childNodes);else x.remove()});
 f.querySelectorAll('[data-m]').forEach(x=>{x.hidden=x.dataset.m!==montado});
-document.getElementById('colar').placeholder=montado==='pm'?EXEMPLO:EXEMPLO.replace(/Retirada:.*/s,'Data da festa: 19/12 às 19h30\nEndereço da festa: Rua das Flores, 100, Centro, Barretos/SP')}
+document.getElementById('colar').placeholder=montado!=='mc'?EXEMPLO:EXEMPLO.replace(/Retirada:.*/s,'Data da festa: 19/12 às 19h30\nEndereço da festa: Rua das Flores, 100, Centro, Barretos/SP')}
 /* troca o texto do contrato; o que foi ajustado à mão no texto se perde, por isso pergunta */
-function trocarTipo(v){if(v)f.elements.modalidade.value=v;if(tipo()===montado)return true;if(mexeu&&!confirm('Trocar o tipo de contrato desfaz os ajustes que você fez direto no texto. Continuar?')){f.elements.modalidade.value=montado==='mc'?'Montagem Completa':'Pegue e Monte';return false}montar();return true}
+function trocarTipo(v){if(v)f.elements.modalidade.value=v;if(tipo()===montado)return true;if(mexeu&&!confirm('Trocar o tipo de contrato desfaz os ajustes que você fez direto no texto. Continuar?')){f.elements.modalidade.value=montado==='mc'?'Montagem Completa':'Pegue e Monte';return false}montar();const E=f.elements;if(montado==='mc'&&E.evento.value&&!E.montagem.value)E.montagem.value=E.evento.value;return true}
 doc.addEventListener('input',()=>{mexeu=true});
 function atualizar(){const falta=[];for(const k in NOMES){if(!vale(k))continue;const v=valorDe(k);if(!v)falta.push(NOMES[k]);doc.querySelectorAll('[data-c="'+k+'"]').forEach(s=>{const t=v||'____________';if(s.dataset.v!==t){s.textContent=t;s.dataset.v=t}s.classList.toggle('vazio',!v)})}
 const r=f.elements.retirada.value,d=f.elements.devolucao.value;for(const k in CONTA)doc.querySelectorAll('[data-c="'+k+'"]').forEach(s=>{const v=CONTA[k](),t=v||'____________';if(s.dataset.v!==t){s.textContent=t;s.dataset.v=t}s.classList.toggle('vazio',!v)});
 const E=f.elements,ev=E.evento.value,mo=E.montagem.value,re=E.recolhe.value;
 const erro=tipo()==='pm'?(r&&d&&d<r?'A devolução está antes da retirada. ':''):(ev&&mo&&mo>ev?'A montagem está depois da festa. ':'')+(re&&(ev||mo)&&re<(ev||mo)?'A retirada pela equipe está antes da festa. ':'')+(dias()<0?'A festa está antes da data do contrato. ':'')+(total()&&sinal()>=total()?'O sinal precisa ser menor que o valor total. ':'');
-document.getElementById('falta').textContent=erro+(falta.length?'Falta: '+falta.join(', ')+'.':'');document.title='Contrato '+(f.elements.cliente.value.trim()||'de locação')}
+document.getElementById('falta').textContent=!tipo()?'Escolha o tipo de contrato lá em cima.':(crmMod&&crmMod!==E.modalidade.value?'No CRM esta festa está como '+crmMod+'. ':'')+erro+(falta.length?'Falta: '+falta.join(', ')+'.':'');document.title='Contrato '+(f.elements.cliente.value.trim()||'de locação')}
 function hoje(){const h=new Date();f.elements.data.value=h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0')}
 function empresa(){try{const s=JSON.parse(localStorage.getItem(CH)||'{}');for(const k in s)if(k.startsWith('emp_')&&f.elements[k])f.elements[k].value=s[k]}catch(e){}}
 f.addEventListener('input',e=>{if(e.target.name==='cpf'){const n=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=n.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/,'.$1-$2')}
@@ -278,7 +282,7 @@ function preencher(){const t=document.getElementById('colar').value,o=document.g
 if(!t.trim())return linha('Cole a mensagem primeiro.','av');
 const x=lerDados(t),E=f.elements,c0=x.campos;
 /* tipo: pelo CRM vale o botão que foi clicado; aberto direto, vale o que está na mensagem */
-if(c0.modalidade&&c0.modalidade!==E.modalidade.value){if(doCrm||!trocarTipo(c0.modalidade))x.avisos.push('A mensagem fala em '+c0.modalidade+', mas este contrato é '+E.modalidade.value+'. Confira o tipo lá em cima')}
+if(c0.modalidade&&c0.modalidade!==E.modalidade.value){if((doCrm&&tipo())||!trocarTipo(c0.modalidade))x.avisos.push('A mensagem fala em '+c0.modalidade+', mas este contrato é '+E.modalidade.value+'. Confira o tipo lá em cima')}
 delete c0.modalidade;
 if(tipo()==='mc'){c0.recolhe=c0.recolhe||c0.retirada||c0.devolucao;if(!c0.recolhe)delete c0.recolhe;if(c0.evento&&!c0.montagem&&!E.montagem.value)c0.montagem=c0.evento}
 else if(c0.evento&&!(c0.retirada&&c0.devolucao))x.avisos.push('A festa é em '+dBR(c0.evento)+'. Escolha os dias de retirada e devolução');
@@ -295,9 +299,9 @@ document.getElementById('mesmo').onclick=()=>{const E=f.elements;E.local.value=[
 document.getElementById('colar').addEventListener('paste',()=>setTimeout(preencher,0));
 f.addEventListener('submit',e=>e.preventDefault());
 /* aberto pelo CRM: recebe os dados do orçamento. O nome colado substitui o do WhatsApp sem apagar o resto */
-let doCrm=false;
+let doCrm=false,crmMod='';
 function receberDoCrm(d){doCrm=true;const E=f.elements,o=document.getElementById('lido');document.getElementById('novo').hidden=true;
-if(d.modalidade)trocarTipo(d.modalidade);
+crmMod=d.modalidade||'';if(!crmMod)f.querySelectorAll('[name=modalidade]').forEach(x=>{x.checked=false});trocarTipo(crmMod);
 for(const c of ['cliente','tema','itens','valor','sinal','evento','hora','local','montagem','recolhe'])if(d[c])E[c].value=d[c];E.sinalpago.checked=!!d.sinalpago;
 const tel=String(d.telefone||'');if(tel&&!tel.startsWith('000'))E.telefone.value=fTel(tel);
 o.textContent='';const linha=(x,c)=>{const q=document.createElement('p');q.textContent=x;if(c)q.className=c;o.append(q)};
